@@ -305,3 +305,35 @@ add_action('template_redirect', function () {
         exit;
     }
 });
+
+/* ------------------------------------------------------------------
+ * 9. Tienda, categorías y marcas: 36 productos por página.
+ *    Debe coincidir con "posts_per_page" del Collection Loop de la
+ *    plantilla de archivo de productos (#275); si no, WordPress calcula
+ *    mal el número de páginas y puede dar 404 en las últimas.
+ * ------------------------------------------------------------------ */
+const HOMII_PRODUCTOS_POR_PAGINA = 36;
+add_filter('loop_shop_per_page', function () {
+    return HOMII_PRODUCTOS_POR_PAGINA;
+}, 20);
+
+/* ------------------------------------------------------------------
+ * 10. Grillas de productos en móvil: las columnas "1fr" no pueden ser más
+ *     angostas que su contenido (títulos largos, imágenes), así que en
+ *     pantallas chicas se ensanchaban, desbordaban y se superponían.
+ *     minmax(0,1fr) + min-width:0 las obliga a repartir el ancho real.
+ * ------------------------------------------------------------------ */
+add_action('wp_head', function () {
+    echo '<style id="homii-grid-movil">'
+        . '.e-collection-loop-layout-base>*,.h-mini-grid>*,.e-collection-loop-item{min-width:0}'
+        . '.h-card-img,.e-collection-loop-item img{max-width:100%;height:auto}'
+        . '.h-card-title,.h-card-title a{overflow-wrap:anywhere;word-break:break-word}'
+        // .h-card tiene ancho fijo (240px en móvil, 270px en tablet) pensado para los carruseles
+        // de la portada; dentro de la grilla de tienda/categorías (#275, layout e-1327ec81-c271)
+        // debe ocupar su columna, si no se sale de ella y se superpone con la de al lado.
+        . '.elementor .e-1327ec81-c271 .h-card{width:100%!important;max-width:100%;min-width:0}'
+        . '@media(max-width:1024px){.elementor .e-collection-loop-layout-base{grid-template-columns:repeat(3,minmax(0,1fr))!important}}'
+        . '@media(max-width:767px){.elementor .e-collection-loop-layout-base{grid-template-columns:repeat(2,minmax(0,1fr))!important}'
+        . '.elementor .h-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}'
+        . '</style>';
+}, 60);
